@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.looplulu.jp.date</string>
+<key>CFBundleName</key><string>JPDate</string>
+<key>CFBundleDisplayName</key><string>J&amp;P · 今天</string>
+<key>CFBundlePackageType</key><string>XPC!</string>
+<key>CFBundleExecutable</key><string>JPDate</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
+</dict></plist>
