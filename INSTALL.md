@@ -19,7 +19,21 @@ xcrun --sdk macosx --show-sdk-version
 
 ## 2. 核对并构建
 
-优先使用同一预发布记录里的 [jp-release.json](https://github.com/looplulu/mac-personal-organizer/releases/download/v0.1.0-preview.1/jp-release.json) 和 [源码包](https://github.com/looplulu/mac-personal-organizer/releases/download/v0.1.0-preview.1/jp-0.1.0-preview.1-source.zip)。校验摘要可发现下载损坏，无法单独证明发布者身份。以下命令在同一 Bash 会话中执行。不要将下载内容直接管道给 shell。
+### 推荐路径 · 从公开标签获取
+
+在同一个 Bash 会话中执行。此路径只需 GitHub 仓库可访问，无需登录或单独下载附件。请核对固定提交，检验失败时停止。成功后直接进入下方「运行构建」一步。
+
+```bash
+set -euo pipefail
+work="$(mktemp -d)"
+GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone --depth 1 --branch v0.1.0-preview.1 https://github.com/looplulu/mac-personal-organizer.git "$work/src"
+cd "$work/src"
+test "$(git rev-parse HEAD)" = '179b190b98c516b631103601b31e9f80b2005742'
+```
+
+### 备用路径 · 下载发布附件
+
+如果 Git 克隆不可用，可使用同一预发布记录里的 [jp-release.json](https://github.com/looplulu/mac-personal-organizer/releases/download/v0.1.0-preview.1/jp-release.json) 和 [源码包](https://github.com/looplulu/mac-personal-organizer/releases/download/v0.1.0-preview.1/jp-0.1.0-preview.1-source.zip)。校验摘要可发现下载损坏，无法单独证明发布者身份。以下命令在同一 Bash 会话中执行。不要将下载内容直接管道给 shell。
 
 ```bash
 set -euo pipefail
@@ -27,8 +41,8 @@ work="$(mktemp -d)"
 cd "$work"
 base='https://github.com/looplulu/mac-personal-organizer/releases/download/v0.1.0-preview.1'
 archive='jp-0.1.0-preview.1-source.zip'
-curl --proto '=https' --proto-redir '=https' -fLsS "$base/jp-release.json" -o jp-release.json
-curl --proto '=https' --proto-redir '=https' -fLsS "$base/$archive" -o "$archive"
+curl --connect-timeout 15 --max-time 180 --proto '=https' --proto-redir '=https' -fLsS "$base/jp-release.json" -o jp-release.json
+curl --connect-timeout 15 --max-time 180 --proto '=https' --proto-redir '=https' -fLsS "$base/$archive" -o "$archive"
 test "$(plutil -extract version raw jp-release.json)" = '0.1.0-preview.1'
 test "$(plutil -extract asset raw jp-release.json)" = "$archive"
 test "$(plutil -extract bundleIdentifier raw jp-release.json)" = 'com.looplulu.jp'
@@ -37,6 +51,8 @@ test "$(plutil -extract sha256 raw jp-release.json)" = "$(shasum -a 256 "$archiv
 ditto -x -k "$archive" "$work/src"
 cd "$work/src"
 ```
+
+### 运行构建
 
 核对 `Scripts/install.sh`、`Scripts/build.sh` 和 `Scripts/verify.sh`，确认是本地 Swift 构建、校验及复制流程。用户仅要求检查时，执行 `bash Scripts/install.sh --check` 后停止。用户要求安装时继续执行下列命令。
 
